@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: lp8dic
+  labels:
+    app: nginx-frontend
+    app.kubernetes.io/part-of: kubernetes-homework
+data:
+  nginx.conf: |
+    # static page + reverse proxy to the Python backend Service
+    server {
+        listen 80;
+        server_name _;
+
+        root /usr/share/nginx/html;
+        index index.html;
+
+        # re-resolve the backend name every 10 s (the Service IP can change after reinstall)
+        resolver kube-dns.kube-system.svc.cluster.local valid=10s ipv6=off;
+        set $backend "http://python-backend.lp8dic.svc.cluster.local:5713";
+
+        location = / {
+            try_files /index.html =404;
+        }
+
+        # /api/message, /api/info, /api/compute -> Python backend
+        location /api/ {
+            proxy_pass $backend;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_read_timeout 60s;
+        }
+
+        location = /health {
+            proxy_pass $backend;
+        }
+    }
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <title>Kubernetes homework - LP8DIC</title>
+      <style>
+        body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #1f2328; }
+        h1 { margin-bottom: 4px; }
+        .sub { color: #59636e; margin-top: 0; }
+        button { font-size: 15px; padding: 8px 14px; margin: 4px 8px 4px 0; cursor: pointer; }
+        pre { background: #f6f8fa; border: 1px solid #d1d9e0; border-radius: 6px; padding: 12px; min-height: 60px; white-space: pre-wrap; }
+      </style>
+    </head>
+    <body>
+      <h1>Kubernetes homework</h1>
+      <p class="sub">Two-tier web application: Nginx frontend + Python backend (Neptun: LP8DIC) &middot; Frontend v1</p>
+
+      <button onclick="callApi('/api/message')">Backend message</button>
+      <button onclick="callApi('/api/info')">Backend info</button>
+      <button onclick="callApi('/api/compute?seconds=3')">CPU-intensive calculation (3 s)</button>
+
+      <pre id="result">Click a button to call the Python backend.</pre>
+
+      <script>
+        async function callApi(path) {
+          const out = document.getElementById('result');
+          out.textContent = 'GET ' + path + ' ...';
+          try {
+            const resp = await fetch(path);
+            const text = await resp.text();
+            let body = text;
+            try { body = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
+            out.textContent = 'GET ' + path + ' -> HTTP ' + resp.status + '\n\n' + body;
+          } catch (err) {
+            out.textContent = 'GET ' + path + ' failed: ' + err;
+          }
+        }
+      </script>
+    </body>
+    </html>

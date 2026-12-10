@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-backend
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: python-backend
+    app.kubernetes.io/part-of: kubernetes-homework
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+spec:
+  replicas: {{ .Values.python.replicas }}
+  selector:
+    matchLabels:
+      app: python-backend
+  template:
+    metadata:
+      labels:
+        app: python-backend
+        app.kubernetes.io/part-of: kubernetes-homework
+    spec:
+      containers:
+        - name: python-backend
+          image: "{{ .Values.python.image.repository }}:{{ .Values.python.image.tag }}"
+          imagePullPolicy: {{ .Values.python.image.pullPolicy }}
+          env:
+            - name: APP_MODE
+              value: "server"
+          ports:
+            - name: http
+              containerPort: 5000
+          lifecycle:
+            preStop:
+              # wait a bit before stopping, so running requests can finish
+              exec:
+                command: ["sleep", "5"]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.python.resources | nindent 12 }}

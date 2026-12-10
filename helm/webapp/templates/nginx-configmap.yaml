@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: nginx-frontend
+    app.kubernetes.io/part-of: kubernetes-homework
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+data:
+  nginx.conf: |
+    {{- tpl (.Files.Get "files/nginx.conf") . | nindent 4 }}
+  index.html: |
+    {{- .Files.Get "files/index.html" | nindent 4 }}

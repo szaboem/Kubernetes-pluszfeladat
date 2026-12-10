@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kubernetes homework - LP8DIC</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #1f2328; }
+    h1 { margin-bottom: 4px; }
+    .sub { color: #59636e; margin-top: 0; }
+    button { font-size: 15px; padding: 8px 14px; margin: 4px 8px 4px 0; cursor: pointer; }
+    pre { background: #f6f8fa; border: 1px solid #d1d9e0; border-radius: 6px; padding: 12px; min-height: 60px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Kubernetes homework</h1>
+  <p class="sub">Two-tier web application: Nginx frontend + Python backend (Neptun: LP8DIC) &middot; Frontend v1</p>
+
+  <button onclick="callApi('/api/message')">Backend message</button>
+  <button onclick="callApi('/api/info')">Backend info</button>
+  <button onclick="callApi('/api/compute?seconds=3')">CPU-intensive calculation (3 s)</button>
+
+  <pre id="result">Click a button to call the Python backend.</pre>
+
+  <script>
+    async function callApi(path) {
+      const out = document.getElementById('result');
+      out.textContent = 'GET ' + path + ' ...';
+      try {
+        const resp = await fetch(path);
+        const text = await resp.text();
+        let body = text;
+        try { body = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
+        out.textContent = 'GET ' + path + ' -> HTTP ' + resp.status + '\n\n' + body;
+      } catch (err) {
+        out.textContent = 'GET ' + path + ' failed: ' + err;
+      }
+    }
+  </script>
+</body>
+</html>

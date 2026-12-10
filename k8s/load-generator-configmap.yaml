@@ -1,0 +1,14 @@
+# Initial load-generator configuration (values required by the assignment)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: lp8dic
+  labels:
+    app: python-load-generator
+    app.kubernetes.io/part-of: kubernetes-homework
+data:
+  BACKEND_URL: "http://python-backend:5713"
+  REQUEST_INTERVAL: "1"
+  COMPUTE_DURATION: "5"
+  CONCURRENT_REQUESTS: "3"

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-load-generator
+  namespace: lp8dic
+  labels:
+    app: python-load-generator
+    app.kubernetes.io/part-of: kubernetes-homework
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: python-load-generator
+  template:
+    metadata:
+      labels:
+        app: python-load-generator
+        app.kubernetes.io/part-of: kubernetes-homework
+    spec:
+      containers:
+        - name: load-generator
+          image: szaboem/python-homework:1.0     # same image as the backend
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_MODE
+              value: "load-generator"
+          envFrom:
+            - configMapRef:
+                name: load-generator-config
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

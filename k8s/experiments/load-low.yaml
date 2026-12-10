@@ -1,0 +1,14 @@
+# Experiment: LOW load - 1 s calculation every ~21 s
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: lp8dic
+  labels:
+    app: python-load-generator
+    app.kubernetes.io/part-of: kubernetes-homework
+data:
+  BACKEND_URL: "http://python-backend:5713"
+  REQUEST_INTERVAL: "20"
+  COMPUTE_DURATION: "1"
+  CONCURRENT_REQUESTS: "1"
